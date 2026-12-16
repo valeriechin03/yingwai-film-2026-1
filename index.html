@@ -57,10 +57,6 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
     }
-    .nav-active {
-      border-bottom: 2.5px solid #BA1F24;
-      color: #141414;
-    }
     .dial-marker {
       cursor: pointer;
       transition: all 0.25s ease;
@@ -75,20 +71,6 @@
       fill: #BA1F24;
       font-weight: 800;
     }
-    @keyframes eqPulse {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-    .eq-bar {
-      display: inline-block;
-      width: 2px;
-      height: 10px;
-      background-color: currentColor;
-      transform-origin: bottom;
-    }
-    .bgm-playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s infinite ease-in-out; }
-    .bgm-playing .eq-bar:nth-child(2) { animation: eqPulse 0.6s infinite ease-in-out 0.2s; }
-    .bgm-playing .eq-bar:nth-child(3) { animation: eqPulse 0.8s infinite ease-in-out 0.4s; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #F6F4EF; }
     ::-webkit-scrollbar-thumb { background: #C2BEB3; }
@@ -97,9 +79,9 @@
 </head>
 <body class="paper-texture selection:bg-crimson selection:text-white">
 
-  <!-- Hidden File Input & Background Audio Player -->
+  <!-- Hidden File Input & Silent-UI Autoplay Background Audio -->
   <input type="file" id="imageUploaderInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-  <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
+  <audio id="bgmAudio" src="./bgm.mp3" autoplay loop preload="auto"></audio>
 
   <!-- Top Utility Ticker -->
   <div class="border-b border-rule bg-paperAlt/80 text-[11px] font-sans tracking-widest uppercase">
@@ -111,16 +93,7 @@
         <span class="hidden sm:inline">高雄內惟藝術中心</span>
       </div>
       <div class="flex items-center gap-4">
-        <button onclick="toggleBGM()" id="bgmToggleBtn" class="inline-flex items-center gap-2 px-2.5 py-0.5 border border-ink/40 hover:border-crimson hover:text-crimson font-bold text-ink transition" title="Ryuichi Sakamoto - Merry Christmas Mr. Lawrence">
-          <span class="inline-flex items-end gap-[2px] h-2.5">
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-          </span>
-          <span id="bgmLabel">BGM: OFF</span>
-        </button>
-        <span class="hidden sm:inline">|</span>
-        <button onclick="toggleFontScale()" id="fontScaleBtn" class="hidden sm:inline hover:text-crimson font-semibold transition">
+        <button onclick="toggleFontScale()" id="fontScaleBtn" class="hover:text-crimson font-semibold transition">
           樂齡字級
         </button>
         <span class="hidden md:inline">|</span>
@@ -201,12 +174,11 @@
     </div>
   </div>
 
-  <!-- HERO SECTION: Clean Editorial Split with Maximum Breathing Room -->
+  <!-- HERO SECTION -->
   <section id="top" class="border-b border-ink">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-10 sm:py-16">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         
-        <!-- Left Concise Editorial Copy (6 cols) -->
         <div class="lg:col-span-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-3 mb-6">
@@ -223,19 +195,17 @@
               以 20 部跨國幽默與寫實長片，直視照顧、金錢與老去之間最難開口的帳本。
             </p>
 
-            <!-- Primary CTA -->
             <div class="flex flex-wrap items-center gap-4 mb-10">
               <a href="#quiz" class="inline-flex items-center gap-3 bg-crimson hover:bg-crimsonDark text-white text-xs sm:text-sm font-bold tracking-[0.12em] px-6 py-4 transition shadow-[4px_4px_0px_#141414]">
                 <span>選擇困難嗎？測驗看看吧！</span>
                 <span>→</span>
               </a>
-              <button onclick="toggleBGM()" id="heroMusicCta" class="inline-flex items-center gap-2 border border-ink hover:bg-ink hover:text-paper text-xs font-bold tracking-[0.12em] px-5 py-4 transition">
-                <span>♪ 聆聽影展配樂</span>
-              </button>
+              <a href="#films" class="inline-flex items-center gap-2 border border-ink hover:bg-ink hover:text-paper text-xs font-bold tracking-[0.12em] px-5 py-4 transition">
+                <span>瀏覽 20 部片單</span>
+              </a>
             </div>
           </div>
 
-          <!-- Minimal Metadata Footer -->
           <div class="pt-6 border-t border-rule flex flex-wrap gap-8 text-xs">
             <div>
               <span class="block text-[10px] font-bold tracking-widest uppercase text-inkMuted mb-1">DATES</span>
@@ -250,7 +220,6 @@
           </div>
         </div>
 
-        <!-- Right Visual Showcase (6 cols): Poster takes center stage without redundant text block -->
         <div class="lg:col-span-6 flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <span class="text-[10px] font-bold tracking-[0.16em] uppercase text-inkMuted">KEY VISUAL</span>
@@ -260,9 +229,7 @@
             </div>
           </div>
 
-          <!-- Clean Framed Key Visual -->
           <div class="border border-ink bg-[#1C1B19] min-h-[480px] sm:min-h-[560px] flex items-center justify-center p-6 sm:p-8 relative overflow-hidden">
-            <!-- Poster View -->
             <div id="heroPosterContainer" onclick="triggerSlotUpload('main-poster')" class="relative w-full h-full flex items-center justify-center cursor-pointer group">
               <img id="mainPosterImg" src="./main.png" alt="你欠我一個晚年嗎？主視覺海報" class="max-h-[510px] w-auto object-contain shadow-2xl transition duration-500 group-hover:scale-[1.01]" onerror="handleMainPosterError(this)" />
               <div id="mainPosterFallback" class="hidden w-full h-full flex items-center justify-center"></div>
@@ -271,7 +238,6 @@
               </div>
             </div>
 
-            <!-- Interactive SVG Pocket Watch Dial View -->
             <div id="heroDialContainer" class="hidden w-full h-full flex flex-col sm:flex-row items-center justify-between gap-6 text-paper">
               <svg viewBox="0 0 360 360" class="w-full max-w-[290px] mx-auto select-none shrink-0">
                 <circle cx="180" cy="180" r="166" fill="none" stroke="#BA1F24" stroke-width="2" />
@@ -518,12 +484,12 @@
     </div>
   </section>
 
-  <!-- ALL 20 FILMS CATALOG -->
+  <!-- ALL 20 FILMS CATALOG: Categorized by Unit & Filterable -->
   <section id="films" class="border-b border-ink">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-ink">
         <div>
-          <span class="editorial-kicker text-ink block mb-2">OFFICIAL SELECTION</span>
+          <span class="editorial-kicker text-ink block mb-2">OFFICIAL SELECTION · 4 CURATORIAL UNITS</span>
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
             四大單元完整片單（20 部）
           </h2>
@@ -534,25 +500,27 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 mb-8">
+      <!-- Category Tabs -->
+      <div class="flex flex-wrap gap-2 mb-10">
         <button onclick="setUnitFilter(0)" data-unit-btn="0" class="unit-tab px-4 py-2 text-xs font-bold tracking-wider uppercase border border-ink bg-ink text-paper transition">
-          全部 20 部
+          全部四大單元（20 部）
         </button>
         <button onclick="setUnitFilter(1)" data-unit-btn="1" class="unit-tab px-4 py-2 text-xs font-bold tracking-wider uppercase border border-ink bg-paper text-ink hover:bg-paperAlt transition">
-          01 孝道？這是一筆交易吧！
+          01 孝道？這是一筆交易吧！（5）
         </button>
         <button onclick="setUnitFilter(2)" data-unit-btn="2" class="unit-tab px-4 py-2 text-xs font-bold tracking-wider uppercase border border-ink bg-paper text-ink hover:bg-paperAlt transition">
-          02 誰在賺我阿嬤的錢？
+          02 誰在賺我阿嬤的錢？（5）
         </button>
         <button onclick="setUnitFilter(3)" data-unit-btn="3" class="unit-tab px-4 py-2 text-xs font-bold tracking-wider uppercase border border-ink bg-paper text-ink hover:bg-paperAlt transition">
-          03 老老相殘，誰先登出？
+          03 老老相殘，誰先登出？（5）
         </button>
         <button onclick="setUnitFilter(4)" data-unit-btn="4" class="unit-tab px-4 py-2 text-xs font-bold tracking-wider uppercase border border-ink bg-paper text-ink hover:bg-paperAlt transition">
-          04 那我想怎麼老？
+          04 那我想怎麼老？（5）
         </button>
       </div>
 
-      <div id="filmsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6"></div>
+      <!-- Grouped Unit Sections Container -->
+      <div id="filmsContainer" class="space-y-14"></div>
     </div>
   </section>
 
@@ -943,80 +911,50 @@
   </div>
 
   <script>
-    // Background Music Controller (Sakamoto - Merry Christmas Mr. Lawrence via ./bgm.mp3 + Piano Synth Fallback)
-    let isBgmPlaying = false;
-    let synthInterval = null;
-    let audioCtx = null;
-
-    function toggleBGM() {
+    // Silent-UI Background Music Auto-Start (Ryuichi Sakamoto - Merry Christmas Mr. Lawrence via ./bgm.mp3)
+    let bgmStarted = false;
+    function initAutoBGM() {
       const audio = document.getElementById('bgmAudio');
-      const btn = document.getElementById('bgmToggleBtn');
-      const label = document.getElementById('bgmLabel');
-      const heroCta = document.getElementById('heroMusicCta');
-
-      if (!isBgmPlaying) {
-        audio.volume = 0.45;
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.then(() => {
-            isBgmPlaying = true;
-            btn.classList.add('bgm-playing', 'border-crimson', 'text-crimson');
-            label.textContent = 'BGM: ON';
-            if (heroCta) heroCta.textContent = '❚❚ 暫停影展配樂';
-          }).catch(() => {
-            // Fallback: play gentle piano motif of Merry Christmas Mr. Lawrence if bgm.mp3 is not uploaded yet
-            startPianoFallback();
-            isBgmPlaying = true;
-            btn.classList.add('bgm-playing', 'border-crimson', 'text-crimson');
-            label.textContent = 'BGM: ON';
-            if (heroCta) heroCta.textContent = '❚❚ 暫停影展配樂';
-          });
-        }
-      } else {
-        audio.pause();
-        stopPianoFallback();
-        isBgmPlaying = false;
-        btn.classList.remove('bgm-playing', 'border-crimson', 'text-crimson');
-        label.textContent = 'BGM: OFF';
-        if (heroCta) heroCta.textContent = '♪ 聆聽影展配樂';
+      if (!audio || bgmStarted) return;
+      audio.volume = 0.45;
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          bgmStarted = true;
+          ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt =>
+            window.removeEventListener(evt, initAutoBGM)
+          );
+        }).catch(() => {
+          // Browser autoplay policy blocked unmuted audio until first user gesture
+        });
       }
     }
+    ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt =>
+      window.addEventListener(evt, initAutoBGM, { passive: true })
+    );
 
-    function startPianoFallback() {
-      if (synthInterval) return;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      // Iconic pentatonic motif notes (Hz) inspired by Merry Christmas Mr. Lawrence
-      const motif = [293.66, 329.63, 293.66, 220.00, 293.66, 329.63, 392.00, 329.63, 293.66, 220.00, 196.00, 220.00];
-      let step = 0;
-      const playNote = () => {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(motif[step % motif.length], audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.1);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.15);
-        step++;
-      };
-      playNote();
-      synthInterval = setInterval(playNote, 520);
-    }
-
-    function stopPianoFallback() {
-      if (synthInterval) {
-        clearInterval(synthInterval);
-        synthInterval = null;
+    const UNITS_META = {
+      1: {
+        num: '01',
+        title: '孝道？這是一筆交易吧！',
+        subtitle: '親情、孝道與代間利益之間，究竟是愛還是債？'
+      },
+      2: {
+        num: '02',
+        title: '誰在賺我阿嬤的錢？',
+        subtitle: '當照顧成為生意，誰在老去的過程中獲利？'
+      },
+      3: {
+        num: '03',
+        title: '老老相殘，誰先登出？',
+        subtitle: '夾心世代與照顧者也老了，誰來接住他們？'
+      },
+      4: {
+        num: '04',
+        title: '那我想怎麼老？',
+        subtitle: '晚年是否只能由家人決定？長者的自主權在哪裡？'
       }
-      if (audioCtx) {
-        audioCtx.close();
-        audioCtx = null;
-      }
-    }
+    };
 
     // Exact File Mapping matching your GitHub repository
     const FILM_FILE_MAP = {
@@ -1383,60 +1321,88 @@
       document.getElementById('films').scrollIntoView({ behavior: 'smooth' });
     }
 
+    function createFilmCardHTML(f) {
+      const isSaved = savedFilmIds.includes(f.id);
+      return `
+        <article class="border border-ink bg-paper flex flex-col justify-between group">
+          <div>
+            <div onclick="handlePosterClick(${f.id})" class="aspect-[2/3] bg-ink relative overflow-hidden cursor-pointer border-b border-ink">
+              <img src="${getFilmImageSrc(f.id)}" alt="${f.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="handleFilmImgError(this, ${f.id})" />
+              <span class="absolute top-2.5 left-2.5 bg-ink/90 text-paper text-[10px] font-bold tracking-widest uppercase px-2 py-0.5">
+                0${f.unit}
+              </span>
+              <div class="edit-overlay ${editMode ? 'flex' : 'hidden'} absolute inset-0 bg-ink/75 text-white flex-col items-center justify-center text-xs font-bold p-3 text-center">
+                <span>📷 點擊替換海報</span>
+              </div>
+            </div>
+            <div class="p-4">
+              <div class="text-[10px] font-bold tracking-wider uppercase text-crimson mb-1">
+                ${f.country} · ${f.year} · ${f.duration}
+              </div>
+              <h3 onclick="openFilmModal(${f.id})" class="font-display font-black text-lg text-ink group-hover:text-crimson cursor-pointer transition leading-snug mb-1">
+                ${f.title}
+              </h3>
+              <p class="text-xs text-inkMuted mb-2">${f.director}</p>
+              <p class="font-serif text-xs text-inkMuted line-clamp-2 leading-relaxed">
+                ${f.reason}
+              </p>
+            </div>
+          </div>
+          <div class="px-4 py-2.5 border-t border-rule flex items-center justify-between text-[11px] font-bold">
+            <button onclick="openFilmModal(${f.id})" class="hover:text-crimson uppercase tracking-wider">簡介 →</button>
+            <button onclick="toggleSaveFilm(${f.id})" class="${isSaved ? 'text-crimson' : 'text-inkMuted hover:text-ink'}">
+              ${isSaved ? '★ 已收藏' : '＋ 收藏'}
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
     function renderFilms() {
       const query = (document.getElementById('filmSearchInput').value || '').trim().toLowerCase();
-      const filtered = FILMS.filter(f => {
-        const matchUnit = currentUnit === 0 || f.unit === currentUnit;
-        const matchQuery = !query ||
-          f.title.toLowerCase().includes(query) ||
-          f.director.toLowerCase().includes(query) ||
-          f.country.toLowerCase().includes(query) ||
-          f.reason.toLowerCase().includes(query);
-        return matchUnit && matchQuery;
+      const container = document.getElementById('filmsContainer');
+      const unitsToRender = currentUnit === 0 ? [1, 2, 3, 4] : [currentUnit];
+
+      let html = '';
+      let totalMatched = 0;
+
+      unitsToRender.forEach(u => {
+        const meta = UNITS_META[u];
+        const unitFilms = FILMS.filter(f => {
+          if (f.unit !== u) return false;
+          if (!query) return true;
+          return (
+            f.title.toLowerCase().includes(query) ||
+            f.director.toLowerCase().includes(query) ||
+            f.country.toLowerCase().includes(query) ||
+            f.reason.toLowerCase().includes(query)
+          );
+        });
+
+        if (unitFilms.length === 0) return;
+        totalMatched += unitFilms.length;
+
+        html += `
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 mb-6 border-b-2 border-ink">
+              <div class="flex items-baseline gap-3">
+                <span class="font-display font-black text-2xl sm:text-3xl text-crimson">UNIT ${meta.num}</span>
+                <h3 class="font-display font-black text-xl sm:text-2xl text-ink">${meta.title}</h3>
+              </div>
+              <p class="font-serif text-xs sm:text-sm text-inkMuted">${meta.subtitle}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+              ${unitFilms.map(createFilmCardHTML).join('')}
+            </div>
+          </div>
+        `;
       });
 
-      const grid = document.getElementById('filmsGrid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full py-12 text-center font-serif text-inkMuted">找不到符合「${query}」的電影，請嘗試其他關鍵字。</div>`;
-        return;
+      if (totalMatched === 0) {
+        container.innerHTML = `<div class="py-12 text-center font-serif text-inkMuted">找不到符合「${query}」的電影，請嘗試其他關鍵字。</div>`;
+      } else {
+        container.innerHTML = html;
       }
-
-      grid.innerHTML = filtered.map(f => {
-        const isSaved = savedFilmIds.includes(f.id);
-        return `
-          <article class="border border-ink bg-paper flex flex-col justify-between group">
-            <div>
-              <div onclick="handlePosterClick(${f.id})" class="aspect-[2/3] bg-ink relative overflow-hidden cursor-pointer border-b border-ink">
-                <img src="${getFilmImageSrc(f.id)}" alt="${f.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="handleFilmImgError(this, ${f.id})" />
-                <span class="absolute top-2.5 left-2.5 bg-ink/90 text-paper text-[10px] font-bold tracking-widest uppercase px-2 py-0.5">
-                  0${f.unit}
-                </span>
-                <div class="edit-overlay ${editMode ? 'flex' : 'hidden'} absolute inset-0 bg-ink/75 text-white flex-col items-center justify-center text-xs font-bold p-3 text-center">
-                  <span>📷 點擊替換海報</span>
-                </div>
-              </div>
-              <div class="p-4">
-                <div class="text-[10px] font-bold tracking-wider uppercase text-crimson mb-1">
-                  ${f.country} · ${f.year} · ${f.duration}
-                </div>
-                <h3 onclick="openFilmModal(${f.id})" class="font-display font-black text-lg text-ink group-hover:text-crimson cursor-pointer transition leading-snug mb-1">
-                  ${f.title}
-                </h3>
-                <p class="text-xs text-inkMuted mb-2">${f.director}</p>
-                <p class="font-serif text-xs text-inkMuted line-clamp-2 leading-relaxed">
-                  ${f.reason}
-                </p>
-              </div>
-            </div>
-            <div class="px-4 py-2.5 border-t border-rule flex items-center justify-between text-[11px] font-bold">
-              <button onclick="openFilmModal(${f.id})" class="hover:text-crimson uppercase tracking-wider">簡介 →</button>
-              <button onclick="toggleSaveFilm(${f.id})" class="${isSaved ? 'text-crimson' : 'text-inkMuted hover:text-ink'}">
-                ${isSaved ? '★ 已收藏' : '＋ 收藏'}
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
     }
 
     function renderMerch() {
@@ -1709,6 +1675,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initAutoBGM();
       renderQuizStep();
       applyCustomImages();
       updateSavedBadge();
