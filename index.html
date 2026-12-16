@@ -75,6 +75,20 @@
       fill: #BA1F24;
       font-weight: 800;
     }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      display: inline-block;
+      width: 2px;
+      height: 10px;
+      background-color: currentColor;
+      transform-origin: bottom;
+    }
+    .bgm-playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s infinite ease-in-out; }
+    .bgm-playing .eq-bar:nth-child(2) { animation: eqPulse 0.6s infinite ease-in-out 0.2s; }
+    .bgm-playing .eq-bar:nth-child(3) { animation: eqPulse 0.8s infinite ease-in-out 0.4s; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #F6F4EF; }
     ::-webkit-scrollbar-thumb { background: #C2BEB3; }
@@ -83,24 +97,35 @@
 </head>
 <body class="paper-texture selection:bg-crimson selection:text-white">
 
+  <!-- Hidden File Input & Background Audio Player -->
   <input type="file" id="imageUploaderInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+  <audio id="bgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
 
   <!-- Top Utility Ticker -->
   <div class="border-b border-rule bg-paperAlt/80 text-[11px] font-sans tracking-widest uppercase">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-inkMuted">
       <div class="flex items-center gap-3">
         <span class="inline-block w-2 h-2 bg-crimson"></span>
-        <span class="font-bold text-ink">ISSUE NO. 01 · DEC 18 – 27, 2026</span>
-        <span class="hidden md:inline">|</span>
-        <span class="hidden md:inline">高雄內惟藝術中心 NEIWEI ARTS CENTER</span>
+        <span class="font-bold text-ink">DEC 18 – 27, 2026</span>
+        <span class="hidden sm:inline">|</span>
+        <span class="hidden sm:inline">高雄內惟藝術中心</span>
       </div>
       <div class="flex items-center gap-4">
-        <button onclick="toggleEditMode()" id="editModeBtn" class="hover:text-crimson font-semibold transition flex items-center gap-1">
-          <span>📷 替換圖片</span>
+        <button onclick="toggleBGM()" id="bgmToggleBtn" class="inline-flex items-center gap-2 px-2.5 py-0.5 border border-ink/40 hover:border-crimson hover:text-crimson font-bold text-ink transition" title="Ryuichi Sakamoto - Merry Christmas Mr. Lawrence">
+          <span class="inline-flex items-end gap-[2px] h-2.5">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </span>
+          <span id="bgmLabel">BGM: OFF</span>
         </button>
-        <span>|</span>
-        <button onclick="toggleFontScale()" id="fontScaleBtn" class="hover:text-crimson font-semibold transition">
-          字級：標準 / 樂齡放大
+        <span class="hidden sm:inline">|</span>
+        <button onclick="toggleFontScale()" id="fontScaleBtn" class="hidden sm:inline hover:text-crimson font-semibold transition">
+          樂齡字級
+        </button>
+        <span class="hidden md:inline">|</span>
+        <button onclick="toggleEditMode()" id="editModeBtn" class="hidden md:inline hover:text-crimson font-semibold transition">
+          替換圖片
         </button>
       </div>
     </div>
@@ -109,37 +134,26 @@
   <!-- Magazine Masthead Header -->
   <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-ink">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8">
-      <div class="py-4 sm:py-5 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-4 sm:gap-6">
+      <div class="py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-5">
           <a href="#top" class="group block leading-none">
-            <div class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
-              你欠我
-            </div>
             <div class="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink flex items-end gap-1.5">
-              <span>一個晚年嗎？</span>
+              <span>你欠我一個晚年嗎？</span>
               <span class="inline-block w-2.5 h-2.5 bg-crimson mb-1"></span>
             </div>
           </a>
-          <div class="hidden lg:block h-10 w-[1px] bg-ink/40"></div>
-          <div class="hidden lg:block text-[10px] font-sans font-bold tracking-[0.14em] uppercase leading-relaxed text-inkMuted">
-            A FILM FESTIVAL ON<br>
-            FILIAL PIETY, CARE &amp;<br>
-            THE ART OF AGING
+          <div class="hidden lg:block h-6 w-[1px] bg-ink/30"></div>
+          <div class="hidden lg:block text-[10px] font-sans font-bold tracking-[0.16em] uppercase text-inkMuted">
+            A FILM FESTIVAL ON FILIAL PIETY &amp; AGING
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5 sm:gap-4">
-          <a href="#films" class="p-2 text-ink hover:text-crimson transition" title="搜尋片單">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7"></circle>
-              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-            </svg>
-          </a>
+        <div class="flex items-center gap-3">
           <button onclick="openSavedModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 border border-ink text-xs font-bold tracking-wider uppercase hover:bg-ink hover:text-paper transition">
-            <span>片單收藏</span>
+            <span>收藏片單</span>
             <span id="savedCountBadge" class="bg-crimson text-white px-1.5 py-0.5 text-[10px]">0</span>
           </button>
-          <a href="#tickets" class="bg-crimson hover:bg-crimsonDark text-white text-xs font-bold tracking-[0.14em] uppercase px-4 sm:px-6 py-2.5 sm:py-3 transition">
+          <a href="#tickets" class="bg-crimson hover:bg-crimsonDark text-white text-xs font-bold tracking-[0.14em] uppercase px-5 py-2.5 transition">
             立即購票
           </a>
           <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-ink" aria-label="選單">
@@ -152,181 +166,157 @@
         </div>
       </div>
 
-      <nav class="hidden md:flex items-center justify-between border-t border-rule py-2.5 text-xs font-bold tracking-[0.14em] uppercase">
-        <a href="#top" class="py-1 nav-active hover:text-crimson transition">HOME 首頁</a>
-        <a href="#curatorial" class="py-1 text-inkMuted hover:text-crimson transition">CURATORIAL 四大單元</a>
-        <a href="#quiz" class="py-1 text-crimson hover:text-crimsonDark transition flex items-center gap-1">
-          <span>★ 選擇困難嗎？測驗看看吧！</span>
-        </a>
-        <a href="#films" class="py-1 text-inkMuted hover:text-crimson transition">FILMS 20部片單</a>
-        <a href="#schedule" class="py-1 text-inkMuted hover:text-crimson transition">SCHEDULE 展期場次</a>
-        <a href="#receipt" class="py-1 text-inkMuted hover:text-crimson transition">DEBT RECEIPT 親情帳單</a>
-        <a href="#merch" class="py-1 text-inkMuted hover:text-crimson transition">MERCH 限定周邊</a>
-        <a href="#tickets" class="py-1 text-inkMuted hover:text-crimson transition">TICKETS 票務資訊</a>
+      <!-- Streamlined 5-Item Navigation Bar -->
+      <nav class="hidden md:flex items-center gap-8 border-t border-rule py-2.5 text-xs font-bold tracking-[0.14em] uppercase">
+        <a href="#curatorial" class="py-1 text-inkMuted hover:text-crimson transition">四大策展單元</a>
+        <a href="#quiz" class="py-1 text-crimson hover:text-crimsonDark transition">★ 選擇困難嗎？測驗看看吧！</a>
+        <a href="#films" class="py-1 text-inkMuted hover:text-crimson transition">20部完整片單</a>
+        <a href="#schedule" class="py-1 text-inkMuted hover:text-crimson transition">展期與親情帳單</a>
+        <a href="#merch" class="py-1 text-inkMuted hover:text-crimson transition">周邊與購票</a>
       </nav>
     </div>
 
+    <!-- Mobile Dropdown Nav -->
     <div id="mobileMenu" class="hidden md:hidden border-t border-rule bg-paper px-6 py-4 space-y-3 text-xs font-bold tracking-[0.14em] uppercase">
-      <a href="#curatorial" onclick="toggleMobileMenu()" class="block py-1">CURATORIAL 四大單元</a>
+      <a href="#curatorial" onclick="toggleMobileMenu()" class="block py-1">四大策展單元</a>
       <a href="#quiz" onclick="toggleMobileMenu()" class="block py-1 text-crimson">★ 選擇困難嗎？測驗看看吧！</a>
-      <a href="#films" onclick="toggleMobileMenu()" class="block py-1">FILMS 20部完整片單</a>
-      <a href="#schedule" onclick="toggleMobileMenu()" class="block py-1">SCHEDULE 展期場次與座談</a>
-      <a href="#receipt" onclick="toggleMobileMenu()" class="block py-1">DEBT RECEIPT 親情帳單互動</a>
-      <a href="#merch" onclick="toggleMobileMenu()" class="block py-1">MERCH 影展限定周邊</a>
-      <a href="#tickets" onclick="toggleMobileMenu()" class="block py-1">TICKETS 票務與贊助資訊</a>
+      <a href="#films" onclick="toggleMobileMenu()" class="block py-1">20部完整片單</a>
+      <a href="#schedule" onclick="toggleMobileMenu()" class="block py-1">展期場次與親情帳單</a>
+      <a href="#merch" onclick="toggleMobileMenu()" class="block py-1">限定周邊</a>
+      <a href="#tickets" onclick="toggleMobileMenu()" class="block py-1">票務資訊</a>
     </div>
   </header>
 
   <!-- Edit Mode Banner -->
   <div id="editBanner" class="hidden bg-ink text-paper text-xs py-2.5 px-4 border-b border-crimson">
     <div class="max-w-[1320px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="px-2 py-0.5 bg-crimson text-white font-bold uppercase tracking-wider">圖片替換模式已開啟</span>
-        <span>點擊任一海報或周邊圖框即可從本機上傳預覽（預設已自動讀取您 GitHub 資料夾中的 <code>main.png</code>、<code>film-1~20</code> 與 <code>merch-1~5</code>）。</span>
+      <div>
+        <span class="px-2 py-0.5 bg-crimson text-white font-bold mr-2">圖片替換模式</span>
+        <span>點擊任一海報或周邊圖框即可從本機上傳預覽。</span>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="resetAllCustomImages()" class="underline hover:text-crimson">還原預設路徑</button>
+        <button onclick="resetAllCustomImages()" class="underline hover:text-crimson">還原預設</button>
         <button onclick="toggleEditMode()" class="px-3 py-1 bg-paper text-ink font-bold">完成</button>
       </div>
     </div>
   </div>
 
-  <!-- HERO SECTION -->
+  <!-- HERO SECTION: Clean Editorial Split with Maximum Breathing Room -->
   <section id="top" class="border-b border-ink">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-stretch">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-10 sm:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         
-        <div class="lg:col-span-5 lg:pr-10 flex flex-col justify-between">
+        <!-- Left Concise Editorial Copy (6 cols) -->
+        <div class="lg:col-span-6 flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 mb-5">
-              <span class="editorial-kicker text-ink">FEATURED EXHIBITION</span>
+            <div class="flex items-center gap-3 mb-6">
+              <span class="editorial-kicker text-crimson">2026 FAMILY FILM FESTIVAL</span>
               <span class="w-8 h-[2px] bg-crimson"></span>
             </div>
 
-            <h1 class="font-display font-black text-4xl sm:text-5xl xl:text-[3.5rem] leading-[1.08] tracking-tight text-ink mb-6">
-              當親情成為<br>
-              一種催債：<br>
-              <span class="text-crimson">孝順與老去</span><br>
-              的寫實影展
+            <h1 class="font-display font-black text-4xl sm:text-5xl xl:text-[3.6rem] leading-[1.12] tracking-tight text-ink mb-6">
+              親情是一筆愛，<br>
+              還是一張<span class="text-crimson">借據</span>？
             </h1>
 
-            <p class="font-serif text-lg sm:text-xl leading-relaxed text-inkMuted mb-8">
-              2025 年台灣正式邁入超高齡社會，94.4% 的長照重擔仍落在家庭肩上。我們不唱高調的孝親宣導，而是以 20 部跨國幽默與寫實長片，直視愛、金錢與照護之間最難開口的帳本。
+            <p class="font-serif text-lg sm:text-xl leading-relaxed text-inkMuted mb-9 max-w-xl">
+              以 20 部跨國幽默與寫實長片，直視照顧、金錢與老去之間最難開口的帳本。
             </p>
 
-            <div class="flex flex-wrap items-center gap-3 mb-8">
+            <!-- Primary CTA -->
+            <div class="flex flex-wrap items-center gap-4 mb-10">
               <a href="#quiz" class="inline-flex items-center gap-3 bg-crimson hover:bg-crimsonDark text-white text-xs sm:text-sm font-bold tracking-[0.12em] px-6 py-4 transition shadow-[4px_4px_0px_#141414]">
                 <span>選擇困難嗎？測驗看看吧！</span>
                 <span>→</span>
               </a>
-              <a href="#films" class="inline-flex items-center gap-2 border border-ink hover:bg-ink hover:text-paper text-xs font-bold tracking-[0.14em] uppercase px-5 py-4 transition">
-                <span>瀏覽 20 部片單</span>
-              </a>
+              <button onclick="toggleBGM()" id="heroMusicCta" class="inline-flex items-center gap-2 border border-ink hover:bg-ink hover:text-paper text-xs font-bold tracking-[0.12em] px-5 py-4 transition">
+                <span>♪ 聆聽影展配樂</span>
+              </button>
             </div>
           </div>
 
-          <div class="pt-6 border-t border-rule grid grid-cols-2 gap-4 text-xs">
+          <!-- Minimal Metadata Footer -->
+          <div class="pt-6 border-t border-rule flex flex-wrap gap-8 text-xs">
             <div>
-              <span class="block text-[10px] font-bold tracking-widest uppercase text-inkMuted mb-1">DATES 展期</span>
+              <span class="block text-[10px] font-bold tracking-widest uppercase text-inkMuted mb-1">DATES</span>
               <span class="font-bold text-ink">2026.12.18 (五) – 12.27 (日)</span>
-              <span class="block text-inkMuted mt-0.5">12/21 (一) 場館休館</span>
+              <span class="text-inkMuted ml-1">（12/21 休館）</span>
             </div>
             <div>
-              <span class="block text-[10px] font-bold tracking-widest uppercase text-inkMuted mb-1">VENUE 地點</span>
+              <span class="block text-[10px] font-bold tracking-widest uppercase text-inkMuted mb-1">VENUE</span>
               <span class="font-bold text-ink">高雄內惟藝術中心</span>
-              <span class="block text-inkMuted mt-0.5">Reel ONE &amp; Reel TWO 雙影廳</span>
+              <span class="text-inkMuted ml-1">Reel ONE &amp; TWO</span>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-7 relative flex flex-col">
+        <!-- Right Visual Showcase (6 cols): Poster takes center stage without redundant text block -->
+        <div class="lg:col-span-6 flex flex-col">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] font-bold tracking-[0.15em] uppercase text-inkMuted">KEY VISUAL &amp; INTERACTIVE TIMEPIECE</span>
+            <span class="text-[10px] font-bold tracking-[0.16em] uppercase text-inkMuted">KEY VISUAL</span>
             <div class="inline-flex border border-ink text-[11px] font-bold">
               <button onclick="switchHeroVisual('poster')" id="btnHeroPoster" class="px-3 py-1 bg-ink text-paper transition">主視覺海報</button>
               <button onclick="switchHeroVisual('dial')" id="btnHeroDial" class="px-3 py-1 bg-paper text-ink hover:bg-paperAlt transition">互動懷錶刻度</button>
             </div>
           </div>
 
-          <div class="relative flex-1 min-h-[460px] sm:min-h-[540px] border border-ink bg-paperAlt overflow-hidden grid grid-cols-12">
-            <div class="col-span-12 sm:col-span-7 relative bg-[#1C1B19] flex items-center justify-center p-4 sm:p-6 overflow-hidden">
-              <div id="heroPosterContainer" onclick="triggerSlotUpload('main-poster')" class="relative w-full h-full flex items-center justify-center cursor-pointer group">
-                <img id="mainPosterImg" src="./main.png" alt="你欠我一個晚年嗎？主視覺海報" class="max-h-[490px] w-auto object-contain shadow-2xl transition duration-500 group-hover:scale-[1.01]" onerror="handleMainPosterError(this)" />
-                <div id="mainPosterFallback" class="hidden w-full h-full flex items-center justify-center"></div>
-                <div class="edit-overlay hidden absolute inset-0 bg-ink/70 text-white flex-col items-center justify-center gap-2 text-xs font-bold tracking-wider">
-                  <span>📷 點擊替換主視覺海報</span>
-                </div>
-              </div>
-
-              <div id="heroDialContainer" class="hidden w-full h-full flex flex-col items-center justify-center text-paper py-4">
-                <svg viewBox="0 0 360 360" class="w-full max-w-[320px] select-none">
-                  <circle cx="180" cy="180" r="166" fill="none" stroke="#BA1F24" stroke-width="2" />
-                  <circle cx="180" cy="180" r="154" fill="#141414" stroke="#F6F4EF" stroke-width="1.5" />
-                  <circle cx="180" cy="180" r="122" fill="none" stroke="#5A564E" stroke-width="0.8" stroke-dasharray="3 3" />
-                  <line id="hourHand" x1="180" y1="180" x2="132" y2="145" stroke="#F6F4EF" stroke-width="4" stroke-linecap="round" />
-                  <line id="minuteHand" x1="180" y1="180" x2="245" y2="128" stroke="#BA1F24" stroke-width="2.5" stroke-linecap="round" />
-                  <circle cx="180" cy="180" r="6" fill="#BA1F24" />
-                  <g class="dial-marker active" data-stage="0" onclick="selectDialStage(0)">
-                    <circle class="marker-dot" cx="180" cy="42" r="5" fill="#F6F4EF" />
-                    <text x="180" y="25" text-anchor="middle" fill="#F6F4EF" font-size="11" font-weight="600">01 空椅</text>
-                  </g>
-                  <g class="dial-marker" data-stage="1" onclick="selectDialStage(1)">
-                    <circle class="marker-dot" cx="277" cy="83" r="5" fill="#F6F4EF" />
-                    <text x="304" y="76" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">02 襁褓</text>
-                  </g>
-                  <g class="dial-marker" data-stage="2" onclick="selectDialStage(2)">
-                    <circle class="marker-dot" cx="318" cy="180" r="5" fill="#F6F4EF" />
-                    <text x="330" y="184" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">03 遠行</text>
-                  </g>
-                  <g class="dial-marker" data-stage="3" onclick="selectDialStage(3)">
-                    <circle class="marker-dot" cx="277" cy="277" r="5" fill="#F6F4EF" />
-                    <text x="300" y="294" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">04 夾心</text>
-                  </g>
-                  <g class="dial-marker" data-stage="4" onclick="selectDialStage(4)">
-                    <circle class="marker-dot" cx="180" cy="318" r="5" fill="#F6F4EF" />
-                    <text x="180" y="344" text-anchor="middle" fill="#F6F4EF" font-size="11" font-weight="600">05 照護</text>
-                  </g>
-                  <g class="dial-marker" data-stage="5" onclick="selectDialStage(5)">
-                    <circle class="marker-dot" cx="83" cy="277" r="5" fill="#F6F4EF" />
-                    <text x="60" y="294" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">06 老老</text>
-                  </g>
-                  <g class="dial-marker" data-stage="6" onclick="selectDialStage(6)">
-                    <circle class="marker-dot" cx="42" cy="180" r="5" fill="#F6F4EF" />
-                    <text x="30" y="184" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">07 尊嚴</text>
-                  </g>
-                  <g class="dial-marker" data-stage="7" onclick="selectDialStage(7)">
-                    <circle class="marker-dot" cx="83" cy="83" r="5" fill="#F6F4EF" />
-                    <text x="58" y="76" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">08 抉擇</text>
-                  </g>
-                </svg>
-                <p class="text-[11px] text-paper/70 tracking-wider mt-1">點擊懷錶刻度，切換右側人生提問</p>
+          <!-- Clean Framed Key Visual -->
+          <div class="border border-ink bg-[#1C1B19] min-h-[480px] sm:min-h-[560px] flex items-center justify-center p-6 sm:p-8 relative overflow-hidden">
+            <!-- Poster View -->
+            <div id="heroPosterContainer" onclick="triggerSlotUpload('main-poster')" class="relative w-full h-full flex items-center justify-center cursor-pointer group">
+              <img id="mainPosterImg" src="./main.png" alt="你欠我一個晚年嗎？主視覺海報" class="max-h-[510px] w-auto object-contain shadow-2xl transition duration-500 group-hover:scale-[1.01]" onerror="handleMainPosterError(this)" />
+              <div id="mainPosterFallback" class="hidden w-full h-full flex items-center justify-center"></div>
+              <div class="edit-overlay hidden absolute inset-0 bg-ink/70 text-white flex-col items-center justify-center gap-2 text-xs font-bold tracking-wider">
+                <span>📷 點擊替換主視覺海報</span>
               </div>
             </div>
 
-            <div class="col-span-12 sm:col-span-5 bg-crimson text-white p-6 sm:p-8 flex flex-col justify-between">
-              <div class="flex items-start justify-between text-[10px] font-bold tracking-[0.16em] uppercase opacity-90">
-                <span>CURATORIAL<br>MANIFESTO</span>
-                <span class="text-right">KAOHSIUNG<br>2026</span>
-              </div>
-
-              <div class="my-8">
-                <p id="dialQuoteTag" class="text-[11px] font-bold tracking-[0.18em] uppercase text-white/80 mb-3">
-                  TIMEPIECE · 01
-                </p>
-                <blockquote id="dialQuoteText" class="font-display font-black text-2xl sm:text-3xl leading-tight tracking-tight mb-4">
-                  「時間從不回答，但我們依然在等。」
-                </blockquote>
-                <p id="dialQuoteSub" class="font-serif text-sm text-white/90 leading-relaxed">
-                  有些責任，不會過期，只會變老。關於晚年，也是關於我們每一個人。
-                </p>
-              </div>
-
-              <div class="pt-5 border-t border-white/25">
-                <div class="font-display font-black text-2xl sm:text-3xl leading-none tracking-tight uppercase">
-                  DO YOU OWE<br>
-                  ME A LATER<br>
-                  LIFE?
-                </div>
+            <!-- Interactive SVG Pocket Watch Dial View -->
+            <div id="heroDialContainer" class="hidden w-full h-full flex flex-col sm:flex-row items-center justify-between gap-6 text-paper">
+              <svg viewBox="0 0 360 360" class="w-full max-w-[290px] mx-auto select-none shrink-0">
+                <circle cx="180" cy="180" r="166" fill="none" stroke="#BA1F24" stroke-width="2" />
+                <circle cx="180" cy="180" r="154" fill="#141414" stroke="#F6F4EF" stroke-width="1.5" />
+                <circle cx="180" cy="180" r="122" fill="none" stroke="#5A564E" stroke-width="0.8" stroke-dasharray="3 3" />
+                <line x1="180" y1="180" x2="132" y2="145" stroke="#F6F4EF" stroke-width="4" stroke-linecap="round" />
+                <line x1="180" y1="180" x2="245" y2="128" stroke="#BA1F24" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="180" cy="180" r="6" fill="#BA1F24" />
+                <g class="dial-marker active" data-stage="0" onclick="selectDialStage(0)">
+                  <circle class="marker-dot" cx="180" cy="42" r="5" fill="#F6F4EF" />
+                  <text x="180" y="25" text-anchor="middle" fill="#F6F4EF" font-size="11" font-weight="600">01 空椅</text>
+                </g>
+                <g class="dial-marker" data-stage="1" onclick="selectDialStage(1)">
+                  <circle class="marker-dot" cx="277" cy="83" r="5" fill="#F6F4EF" />
+                  <text x="304" y="76" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">02 襁褓</text>
+                </g>
+                <g class="dial-marker" data-stage="2" onclick="selectDialStage(2)">
+                  <circle class="marker-dot" cx="318" cy="180" r="5" fill="#F6F4EF" />
+                  <text x="330" y="184" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">03 遠行</text>
+                </g>
+                <g class="dial-marker" data-stage="3" onclick="selectDialStage(3)">
+                  <circle class="marker-dot" cx="277" cy="277" r="5" fill="#F6F4EF" />
+                  <text x="300" y="294" text-anchor="start" fill="#F6F4EF" font-size="11" font-weight="600">04 夾心</text>
+                </g>
+                <g class="dial-marker" data-stage="4" onclick="selectDialStage(4)">
+                  <circle class="marker-dot" cx="180" cy="318" r="5" fill="#F6F4EF" />
+                  <text x="180" y="344" text-anchor="middle" fill="#F6F4EF" font-size="11" font-weight="600">05 照護</text>
+                </g>
+                <g class="dial-marker" data-stage="5" onclick="selectDialStage(5)">
+                  <circle class="marker-dot" cx="83" cy="277" r="5" fill="#F6F4EF" />
+                  <text x="60" y="294" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">06 老老</text>
+                </g>
+                <g class="dial-marker" data-stage="6" onclick="selectDialStage(6)">
+                  <circle class="marker-dot" cx="42" cy="180" r="5" fill="#F6F4EF" />
+                  <text x="30" y="184" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">07 尊嚴</text>
+                </g>
+                <g class="dial-marker" data-stage="7" onclick="selectDialStage(7)">
+                  <circle class="marker-dot" cx="83" cy="83" r="5" fill="#F6F4EF" />
+                  <text x="58" y="76" text-anchor="end" fill="#F6F4EF" font-size="11" font-weight="600">08 抉擇</text>
+                </g>
+              </svg>
+              <div class="bg-crimson p-5 border border-white/20 flex-1">
+                <p id="dialQuoteTag" class="text-[10px] font-bold tracking-[0.18em] uppercase text-white/80 mb-2">TIMEPIECE · 01 空椅</p>
+                <blockquote id="dialQuoteText" class="font-display font-black text-xl leading-snug mb-2">「時間從不回答，但我們依然在等。」</blockquote>
+                <p id="dialQuoteSub" class="font-serif text-xs text-white/90 leading-relaxed">點擊左側懷錶刻度，探索八個人生階段的提問。</p>
               </div>
             </div>
           </div>
@@ -338,7 +328,7 @@
 
   <!-- CURATOR'S PICKS & 01-04 UNITS INDEX -->
   <section id="curatorial" class="border-b border-ink">
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
         
         <div class="lg:col-span-8 lg:pr-8 lg:border-r lg:border-rule">
@@ -393,9 +383,6 @@
               <span class="editorial-kicker text-ink">THE FOUR UNITS</span>
               <span class="w-6 h-[2px] bg-crimson"></span>
             </div>
-            <p class="font-serif text-sm text-inkMuted mb-6">
-              依循「由家內到家外、由照顧者到長者自身」的策展路徑，四個單元各精選 5 部跨國長片：
-            </p>
 
             <div class="divide-y divide-rule">
               <div onclick="filterAndScrollToUnit(1)" class="py-4 flex items-start gap-4 group cursor-pointer">
@@ -404,10 +391,7 @@
                   <h4 class="font-display font-bold text-lg text-ink group-hover:text-crimson transition">
                     孝道？這是一筆交易吧！
                   </h4>
-                  <p class="text-[11px] font-bold tracking-wider uppercase text-inkMuted mt-0.5">
-                    THE DEBT OF LOVE · 5 FILMS
-                  </p>
-                  <p class="font-serif text-xs text-inkMuted mt-1.5">
+                  <p class="font-serif text-xs text-inkMuted mt-1">
                     親情、孝道與代間利益之間，究竟是愛還是債？
                   </p>
                 </div>
@@ -419,10 +403,7 @@
                   <h4 class="font-display font-bold text-lg text-ink group-hover:text-crimson transition">
                     誰在賺我阿嬤的錢？
                   </h4>
-                  <p class="text-[11px] font-bold tracking-wider uppercase text-inkMuted mt-0.5">
-                    THE CARE BUSINESS · 5 FILMS
-                  </p>
-                  <p class="font-serif text-xs text-inkMuted mt-1.5">
+                  <p class="font-serif text-xs text-inkMuted mt-1">
                     當照顧成為生意，誰在老去的過程中獲利？
                   </p>
                 </div>
@@ -434,10 +415,7 @@
                   <h4 class="font-display font-bold text-lg text-ink group-hover:text-crimson transition">
                     老老相殘，誰先登出？
                   </h4>
-                  <p class="text-[11px] font-bold tracking-wider uppercase text-inkMuted mt-0.5">
-                    THE AGING CAREGIVERS · 5 FILMS
-                  </p>
-                  <p class="font-serif text-xs text-inkMuted mt-1.5">
+                  <p class="font-serif text-xs text-inkMuted mt-1">
                     夾心世代與照顧者也老了，誰來接住他們？
                   </p>
                 </div>
@@ -449,10 +427,7 @@
                   <h4 class="font-display font-bold text-lg text-ink group-hover:text-crimson transition">
                     那我想怎麼老？
                   </h4>
-                  <p class="text-[11px] font-bold tracking-wider uppercase text-inkMuted mt-0.5">
-                    THE RIGHT TO AGE · 5 FILMS
-                  </p>
-                  <p class="font-serif text-xs text-inkMuted mt-1.5">
+                  <p class="font-serif text-xs text-inkMuted mt-1">
                     晚年是否只能由家人決定？長者的自主權在哪裡？
                   </p>
                 </div>
@@ -462,12 +437,9 @@
 
           <div class="mt-8 p-5 bg-paperAlt border border-ink border-l-4 border-l-crimson">
             <span class="editorial-kicker text-crimson block mb-1.5">FILM MATCHING QUIZ</span>
-            <p class="font-display font-black text-lg text-ink mb-1">選擇困難嗎？測驗看看吧！</p>
-            <p class="font-serif text-xs text-inkMuted mb-3 leading-relaxed">
-              20 部片不知道從哪一部下手？回答 4 道家庭處境題，找出最適合你與家人的命定單元。
-            </p>
-            <a href="#quiz" class="inline-block bg-ink hover:bg-crimson text-white text-xs font-bold tracking-wider px-4 py-2 transition">
-              立即開始 30 秒測驗 →
+            <p class="font-display font-black text-lg text-ink mb-2">選擇困難嗎？測驗看看吧！</p>
+            <a href="#quiz" class="inline-block bg-ink hover:bg-crimson text-white text-xs font-bold tracking-wider px-4 py-2.5 transition">
+              30 秒找出命定片單 →
             </a>
           </div>
         </div>
@@ -481,16 +453,13 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-10 border-b border-ink">
         <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span class="editorial-kicker text-crimson">INTERACTIVE DIAGNOSTIC</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
+          <span class="editorial-kicker text-crimson block mb-2">INTERACTIVE DIAGNOSTIC</span>
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
-            選擇困難嗎？測驗看看吧！｜測測你的「親情時差」
+            選擇困難嗎？測驗看看吧！
           </h2>
         </div>
-        <p class="font-serif text-sm text-inkMuted max-w-md">
-          回答四道貼近家庭日常的情境題，系統將為你匹配專屬策展單元、推薦三部必看長片與最佳觀影票種。
+        <p class="font-serif text-sm text-inkMuted">
+          回答 4 道家庭處境題，匹配專屬策展單元與三部推薦長片。
         </p>
       </div>
 
@@ -516,18 +485,18 @@
         <div id="quizResultArea" class="hidden">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-5 bg-crimson text-white p-6 sm:p-8">
-              <span class="text-[11px] font-bold tracking-[0.18em] uppercase text-white/80 block mb-2">YOUR CURATORIAL DIAGNOSIS</span>
+              <span class="text-[11px] font-bold tracking-[0.18em] uppercase text-white/80 block mb-2">YOUR RESULT</span>
               <h3 id="resultPersonaTitle" class="font-display font-black text-2xl sm:text-3xl leading-tight mb-4"></h3>
               <p id="resultPersonaDesc" class="font-serif text-sm text-white/95 leading-relaxed mb-6"></p>
               <div class="pt-4 border-t border-white/25 text-xs space-y-1.5">
                 <div><span class="opacity-75">推薦單元：</span><strong id="resultUnitName"></strong></div>
-                <div><span class="opacity-75">最適合票種：</span><strong id="resultTicketName"></strong></div>
+                <div><span class="opacity-75">推薦票種：</span><strong id="resultTicketName"></strong></div>
               </div>
             </div>
 
             <div class="lg:col-span-7 flex flex-col justify-between">
               <div>
-                <span class="editorial-kicker text-ink block mb-4">RECOMMENDED TRIPLE BILL · 你的專屬推薦片單</span>
+                <span class="editorial-kicker text-ink block mb-4">RECOMMENDED TRIPLE BILL</span>
                 <div id="resultFilmsList" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6"></div>
               </div>
 
@@ -536,7 +505,7 @@
                   ＋ 一鍵收藏這三部片單
                 </button>
                 <button onclick="copyQuizResult()" id="copyQuizBtn" class="border border-ink hover:bg-paperAlt text-ink text-xs font-bold tracking-wider uppercase px-5 py-3 transition">
-                  複製測驗結果分享
+                  複製結果分享
                 </button>
                 <button onclick="restartQuiz()" class="text-xs font-bold text-inkMuted hover:text-crimson underline ml-auto">
                   重新測驗
@@ -554,17 +523,14 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-8 border-b border-ink">
         <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span class="editorial-kicker text-ink">OFFICIAL SELECTION</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
+          <span class="editorial-kicker text-ink block mb-2">OFFICIAL SELECTION</span>
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
             四大單元完整片單（20 部）
           </h2>
         </div>
 
         <div class="w-full sm:w-72">
-          <input type="text" id="filmSearchInput" oninput="renderFilms()" placeholder="搜尋片名、導演、國家或關鍵字..." class="w-full bg-paper border border-ink px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-crimson" />
+          <input type="text" id="filmSearchInput" oninput="renderFilms()" placeholder="搜尋片名、導演或國家..." class="w-full bg-paper border border-ink px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-crimson" />
         </div>
       </div>
 
@@ -596,16 +562,10 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
         
         <div class="lg:col-span-7">
-          <div class="flex items-center gap-3 pb-4 mb-6 border-b border-ink">
-            <span class="editorial-kicker text-ink">PROGRAM SCHEDULE</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
-          <h2 class="font-display font-black text-3xl text-ink mb-2">
-            2026.12.18 – 12.27 展期場次規劃
+          <span class="editorial-kicker text-ink block mb-2">PROGRAM SCHEDULE</span>
+          <h2 class="font-display font-black text-3xl text-ink mb-6">
+            2026.12.18 – 12.27 展期場次
           </h2>
-          <p class="font-serif text-sm text-inkMuted mb-6">
-            高雄內惟藝術中心（Reel ONE 一廳 141 席 / Reel TWO 二廳 64 席），全展期共計 22 場放映。
-          </p>
 
           <div class="border border-ink bg-paper divide-y divide-rule text-xs">
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
@@ -616,37 +576,27 @@
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
               <span class="col-span-3 font-black text-ink">12/19 (六)</span>
               <span class="col-span-3 text-crimson font-bold">UNIT 01</span>
-              <span class="col-span-6 font-medium">單元一放映 ＋ 映後座談（40 分鐘）</span>
+              <span class="col-span-6 font-medium">單元一放映 ＋ 映後座談</span>
             </div>
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center bg-crimson/5">
               <span class="col-span-3 font-black text-ink">12/20 (日)</span>
               <span class="col-span-3 text-crimson font-bold">UNIT 01</span>
-              <span class="col-span-6 font-bold text-crimson">單元一放映 ＋「家中的照顧故事」圓桌主題交流</span>
+              <span class="col-span-6 font-bold text-crimson">單元一放映 ＋「家中的照顧故事」圓桌交流</span>
             </div>
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center bg-paperAlt text-inkMuted">
               <span class="col-span-3 font-bold">12/21 (一)</span>
               <span class="col-span-3 font-bold">CLOSED</span>
-              <span class="col-span-6">內惟藝術中心週一休館日，不安排公開活動</span>
+              <span class="col-span-6">內惟藝術中心週一休館日</span>
             </div>
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
-              <span class="col-span-3 font-black text-ink">12/22 (二)</span>
+              <span class="col-span-3 font-black text-ink">12/22–23</span>
               <span class="col-span-3 text-crimson font-bold">UNIT 02</span>
-              <span class="col-span-6 font-medium">單元二《誰在賺我阿嬤的錢？》全天放映</span>
+              <span class="col-span-6 font-medium">單元二《誰在賺我阿嬤的錢？》＋ 長照座談</span>
             </div>
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
-              <span class="col-span-3 font-black text-ink">12/23 (三)</span>
-              <span class="col-span-3 text-crimson font-bold">UNIT 02</span>
-              <span class="col-span-6 font-medium">單元二放映 ＋ 映後座談（長照與照護產業對話）</span>
-            </div>
-            <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
-              <span class="col-span-3 font-black text-ink">12/24 (四)</span>
+              <span class="col-span-3 font-black text-ink">12/24–25</span>
               <span class="col-span-3 text-crimson font-bold">UNIT 03</span>
-              <span class="col-span-6 font-medium">單元三《老老相殘，誰先登出？》全天放映</span>
-            </div>
-            <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
-              <span class="col-span-3 font-black text-ink">12/25 (五)</span>
-              <span class="col-span-3 text-crimson font-bold">UNIT 03</span>
-              <span class="col-span-6 font-medium">單元三放映 ＋ 映後座談（照顧者喘息支持）</span>
+              <span class="col-span-6 font-medium">單元三《老老相殘，誰先登出？》＋ 喘息座談</span>
             </div>
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center">
               <span class="col-span-3 font-black text-ink">12/26 (六)</span>
@@ -656,7 +606,7 @@
             <div class="p-3.5 grid grid-cols-12 gap-2 items-center bg-ink text-paper">
               <span class="col-span-3 font-black">12/27 (日)</span>
               <span class="col-span-3 text-crimson font-bold">UNIT 04</span>
-              <span class="col-span-6 font-bold">18:00 閉幕式與留聲機頒獎 ｜ 18:40 閉幕片放映</span>
+              <span class="col-span-6 font-bold">18:00 閉幕式與留聲機頒獎 ｜ 18:40 閉幕片</span>
             </div>
           </div>
         </div>
@@ -667,8 +617,8 @@
             <h3 class="font-display font-black text-2xl text-ink mb-2">
               12/20 圓桌主題交流報名
             </h3>
-            <p class="font-serif text-sm text-inkMuted mb-6 leading-relaxed">
-              於內惟藝術中心 Reel TWO 沙發影廳舉行，以輕鬆圓桌形式分享「家中的照顧故事」。
+            <p class="font-serif text-sm text-inkMuted mb-6">
+              於 Reel TWO 沙發影廳，分享「家中的照顧故事」。
             </p>
 
             <form onsubmit="submitSalonForm(event)" class="space-y-4 text-xs">
@@ -681,16 +631,16 @@
                 <input type="text" id="salonContact" required placeholder="用於發送行前通知" class="w-full border border-ink bg-paper px-3 py-2.5 focus:outline-none focus:border-crimson" />
               </div>
               <div>
-                <label class="block font-bold uppercase tracking-wider mb-1">你的身份角色</label>
+                <label class="block font-bold uppercase tracking-wider mb-1">身份角色</label>
                 <select id="salonRole" class="w-full border border-ink bg-paper px-3 py-2.5 focus:outline-none focus:border-crimson">
                   <option>夾心世代 / 主要照顧者</option>
-                  <option>正在思考未來老後生活的熟齡者</option>
-                  <option>想與父母開啟對話的年輕世代</option>
-                  <option>長照 / 社工 / 醫護相關從業人員</option>
+                  <option>正在思考老後生活的熟齡者</option>
+                  <option>想與父母對話的年輕世代</option>
+                  <option>長照 / 社工 / 醫護從業人員</option>
                 </select>
               </div>
               <button type="submit" class="w-full bg-crimson hover:bg-crimsonDark text-white font-bold tracking-[0.14em] uppercase py-3.5 transition">
-                送出圓桌交流報名
+                送出圓桌報名
               </button>
             </form>
             <div id="salonFeedback" class="hidden mt-4 p-3 bg-ink text-paper text-xs font-medium"></div>
@@ -704,30 +654,22 @@
   <!-- INTERACTIVE FAMILY DEBT RECEIPT & VOICEMAIL WALL -->
   <section id="receipt" class="border-b border-ink">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
-      <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-10 border-b border-ink">
-        <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span class="editorial-kicker text-crimson">SOCIAL INSTALLATION</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
-            線上「親情帳單」生成器 ＆ 電話留聲機留言牆
-          </h2>
-        </div>
-        <p class="font-serif text-sm text-inkMuted max-w-md">
-          展場公共空間設有復古電話留聲機裝置，讓你錄下對家人難以說出口的話；現在就先在線上列印一張專屬親情帳單。
-        </p>
+      <div class="pb-5 mb-10 border-b border-ink">
+        <span class="editorial-kicker text-crimson block mb-2">SOCIAL INSTALLATION</span>
+        <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
+          線上「親情帳單」＆ 電話留聲機留言牆
+        </h2>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div class="lg:col-span-5 space-y-5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">收件人（想對誰說？）</label>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">收件人</label>
             <input type="text" id="receiptTo" value="親愛的爸媽 / 未來的自己" oninput="updateReceiptPreview()" class="w-full border border-ink bg-paper px-3.5 py-2.5 text-sm font-bold" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider mb-2">勾選想結算的「親情欠款項目」：</label>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-2">勾選想結算的親情項目：</label>
             <div class="space-y-2 text-xs">
               <label class="flex items-center gap-2.5 p-2.5 border border-rule hover:border-ink cursor-pointer">
                 <input type="checkbox" checked value="欠一次不滑手機的家庭旅行｜無價" onchange="updateReceiptPreview()" class="receipt-chk accent-crimson" />
@@ -742,19 +684,19 @@
                 <span>欠一句「其實我也很累」的坦白</span>
               </label>
               <label class="flex items-center gap-2.5 p-2.5 border border-rule hover:border-ink cursor-pointer">
-                <input type="checkbox" value="欠一張一起看電影的「陪你坐一下」雙人票｜$380" onchange="updateReceiptPreview()" class="receipt-chk accent-crimson" />
-                <span>欠一張一起看電影的「陪你坐一下」雙人票</span>
+                <input type="checkbox" value="欠一張「陪你坐一下」雙人電影票｜$380" onchange="updateReceiptPreview()" class="receipt-chk accent-crimson" />
+                <span>欠一張「陪你坐一下」雙人電影票</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">留聲機一句話（選填）</label>
+            <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">留聲機一句話</label>
             <input type="text" id="receiptNote" placeholder="寫下想在閉幕式被聽見的一句話..." oninput="updateReceiptPreview()" class="w-full border border-ink bg-paper px-3.5 py-2.5 text-xs" />
           </div>
 
           <button onclick="postToVoicemailWall()" class="w-full bg-ink hover:bg-crimson text-white text-xs font-bold tracking-[0.14em] uppercase py-3.5 transition">
-            張貼至影展留聲機留言牆 →
+            張貼至留聲機留言牆 →
           </button>
         </div>
 
@@ -764,21 +706,20 @@
               <div class="text-center border-b-2 border-dashed border-ink pb-4 mb-4">
                 <p class="font-black text-base tracking-tight">《你欠我一個晚年嗎？》</p>
                 <p class="text-[10px] text-inkMuted mt-1">FAMILY DEBT RECEIPT · 親情結算明細</p>
-                <p class="text-[10px] text-inkMuted">2026.12.18–27 高雄內惟藝術中心</p>
               </div>
               <p class="mb-3"><strong>TO：</strong><span id="previewTo">親愛的爸媽 / 未來的自己</span></p>
               <div id="previewItems" class="space-y-2 border-b border-dashed border-ink pb-4 mb-4"></div>
               <p class="italic text-inkMuted mb-4" id="previewNote">「有些責任不會過期，只會變老。」</p>
             </div>
             <div class="text-center pt-3 border-t border-ink">
-              <p class="font-bold text-crimson">TOTAL BALANCE：愛與理解，分期償還中</p>
+              <p class="font-bold text-crimson">TOTAL：愛與理解，分期償還中</p>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-3 border border-ink bg-paperAlt p-5 flex flex-col">
           <span class="editorial-kicker text-ink block pb-3 mb-4 border-b border-ink">VOICEMAIL ARCHIVE</span>
-          <div id="voicemailWall" class="space-y-3 overflow-y-auto max-h-[380px] pr-1 text-xs">
+          <div id="voicemailWall" class="space-y-3 overflow-y-auto max-h-[360px] pr-1 text-xs">
             <div class="p-3 bg-paper border border-rule">
               <span class="text-[10px] font-bold text-crimson block mb-1">TO：阿嬤</span>
               <p class="font-serif leading-relaxed">「每次問妳想吃什麼都說隨便，這次換我帶妳去內惟看電影。」</p>
@@ -786,10 +727,6 @@
             <div class="p-3 bg-paper border border-rule">
               <span class="text-[10px] font-bold text-crimson block mb-1">TO：45 歲的自己</span>
               <p class="font-serif leading-relaxed">「照顧爸媽的同時，也別忘了幫自己留一張喘息的椅子。」</p>
-            </div>
-            <div class="p-3 bg-paper border border-rule">
-              <span class="text-[10px] font-bold text-crimson block mb-1">TO：爸爸</span>
-              <p class="font-serif leading-relaxed">「我們很少把愛說出口，但你的晚年我一直放在心上。」</p>
             </div>
           </div>
         </div>
@@ -800,19 +737,11 @@
   <!-- MERCHANDISE SHOWCASE -->
   <section id="merch" class="border-b border-ink bg-paperAlt">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
-      <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-10 border-b border-ink">
-        <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span class="editorial-kicker text-ink">FESTIVAL EDITION</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
-          <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
-            影展限定周邊商品
-          </h2>
-        </div>
-        <p class="font-serif text-sm text-inkMuted">
-          以「時間、親情與照顧者的喘息」為設計核心，購買《黃金時間軸影展套票》即可直接擁有懷錶袋與鑰匙圈。
-        </p>
+      <div class="pb-5 mb-10 border-b border-ink">
+        <span class="editorial-kicker text-ink block mb-2">FESTIVAL EDITION</span>
+        <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
+          影展限定周邊商品
+        </h2>
       </div>
 
       <div id="merchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6"></div>
@@ -824,16 +753,13 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
       <div class="flex flex-wrap items-end justify-between gap-4 pb-5 mb-10 border-b border-ink">
         <div>
-          <div class="flex items-center gap-3 mb-2">
-            <span class="editorial-kicker text-crimson">BOX OFFICE · OPENTIX</span>
-            <span class="w-8 h-[2px] bg-crimson"></span>
-          </div>
+          <span class="editorial-kicker text-crimson block mb-2">BOX OFFICE · OPENTIX</span>
           <h2 class="font-display font-black text-3xl sm:text-4xl tracking-tight text-ink">
             票種資訊與購票試算
           </h2>
         </div>
         <div class="text-xs font-bold text-inkMuted">
-          早鳥票截止：2026/11/19 23:59 ｜ 11/20 起全面啟售
+          早鳥票截止：2026/11/19 ｜ 11/20 全面啟售
         </div>
       </div>
 
@@ -841,9 +767,8 @@
         <div class="lg:col-span-8 border border-ink bg-paper divide-y divide-rule">
           <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-inkMuted">STANDARD</span>
               <h3 class="font-display font-black text-lg">一般全票</h3>
-              <p class="font-serif text-xs text-inkMuted">單場劃位標準票價，適用一般影迷與上班族。</p>
+              <p class="font-serif text-xs text-inkMuted">單場劃位標準票價。</p>
             </div>
             <div class="flex items-center gap-4">
               <span class="font-display font-black text-xl">NT$ 260</span>
@@ -857,9 +782,8 @@
 
           <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-crimson">EARLY BIRD</span>
               <h3 class="font-display font-black text-lg">早鳥優惠票</h3>
-              <p class="font-serif text-xs text-inkMuted">限時限量販售至 11/19 止。</p>
+              <p class="font-serif text-xs text-inkMuted">限量販售至 11/19 止。</p>
             </div>
             <div class="flex items-center gap-4">
               <span class="font-display font-black text-xl text-crimson">NT$ 210</span>
@@ -873,9 +797,8 @@
 
           <div class="p-4 sm:p-5 flex items-center justify-between gap-4 bg-crimson/5">
             <div>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-crimson">INTERGENERATIONAL DUO</span>
               <h3 class="font-display font-black text-lg">「陪你坐一下」雙人票</h3>
-              <p class="font-serif text-xs text-inkMuted">兩張全票優惠，專為子女帶父母、長輩同行設計。</p>
+              <p class="font-serif text-xs text-inkMuted">兩張全票優惠，專為子女帶父母同行設計。</p>
             </div>
             <div class="flex items-center gap-4">
               <span class="font-display font-black text-xl text-crimson">NT$ 380</span>
@@ -889,9 +812,8 @@
 
           <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-inkMuted">SENIOR &amp; ACCESSIBILITY</span>
               <h3 class="font-display font-black text-lg">至尊愛心優惠票</h3>
-              <p class="font-serif text-xs text-inkMuted">65 歲以上長輩、身心障礙者及一名陪同者（憑證件現場劃位）。</p>
+              <p class="font-serif text-xs text-inkMuted">65 歲以上長輩、身心障礙者及一名陪同者。</p>
             </div>
             <div class="flex items-center gap-4">
               <span class="font-display font-black text-xl">NT$ 130</span>
@@ -905,9 +827,8 @@
 
           <div class="p-4 sm:p-5 flex items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-bold tracking-widest uppercase text-inkMuted">COLLECTOR PASS</span>
               <h3 class="font-display font-black text-lg">黃金時間軸影展套票</h3>
-              <p class="font-serif text-xs text-inkMuted">含 6 張電影兌換券 ＋ 圓形懷錶袋 ＋ 懷錶鑰匙圈。</p>
+              <p class="font-serif text-xs text-inkMuted">含 6 張兌換券 ＋ 圓形懷錶袋 ＋ 懷錶鑰匙圈。</p>
             </div>
             <div class="flex items-center gap-4">
               <span class="font-display font-black text-xl">NT$ 1,480</span>
@@ -931,14 +852,9 @@
             </div>
           </div>
 
-          <div class="space-y-3">
-            <a href="https://www.opentix.life" target="_blank" rel="noopener" class="block text-center bg-crimson hover:bg-crimsonDark text-white text-xs font-bold tracking-[0.14em] uppercase py-3.5 transition">
-              前往 OPENTIX 兩廳院文化生活購票 ↗
-            </a>
-            <p class="text-[11px] text-white/60 leading-relaxed">
-              * 內惟藝術中心設有現場售票櫃台與無障礙席位（Reel ONE 4 席、Reel TWO 2 席）。
-            </p>
-          </div>
+          <a href="https://www.opentix.life" target="_blank" rel="noopener" class="block text-center bg-crimson hover:bg-crimsonDark text-white text-xs font-bold tracking-[0.14em] uppercase py-3.5 transition">
+            前往 OPENTIX 購票 ↗
+          </a>
         </div>
       </div>
     </div>
@@ -953,12 +869,11 @@
             你欠我一個晚年嗎？<span class="text-crimson">.</span>
           </div>
           <p class="font-serif text-sm text-white/70 leading-relaxed max-w-sm mb-4">
-            關於孝順、照顧與老去的幽默與寫實影展。<br>
             2026 年 12 月 18 日至 12 月 27 日，高雄內惟藝術中心。
           </p>
           <div class="text-xs text-white/60 space-y-1">
-            <p>策劃暨主辦單位：映外製作有限公司</p>
-            <p>聯絡信箱：info@yingwai-studio.com ｜ 電話：(07) 555-0186</p>
+            <p>主辦單位：映外製作有限公司</p>
+            <p>聯絡信箱：info@yingwai-studio.com ｜ (07) 555-0186</p>
           </div>
         </div>
 
@@ -968,18 +883,18 @@
             <p class="font-medium">高雄市政府文化局</p>
           </div>
           <div>
-            <span class="block font-bold tracking-widest uppercase text-white/50 mb-2">主要暨品牌贊助</span>
+            <span class="block font-bold tracking-widest uppercase text-white/50 mb-2">品牌贊助</span>
             <p class="font-medium leading-relaxed">國泰人壽、桂格完膳、康揚輔具、大樹藥局</p>
           </div>
           <div>
-            <span class="block font-bold tracking-widest uppercase text-white/50 mb-2">協力與文創夥伴</span>
+            <span class="block font-bold tracking-widest uppercase text-white/50 mb-2">協力夥伴</span>
             <p class="font-medium leading-relaxed">高雄市常樂關懷協會、林好商店、JD SCENT 時氛、義守大學、高雄師範大學</p>
           </div>
         </div>
       </div>
 
       <div class="pt-6 flex flex-wrap items-center justify-between gap-4 text-[11px] text-white/50">
-        <span>© 2026 YINGWAI STUDIO 映外製作有限公司. ALL RIGHTS RESERVED.</span>
+        <span>© 2026 YINGWAI STUDIO 映外製作有限公司</span>
         <span>CURATED BY WEI-WEI CHIN 秦威威 &amp; WEI-HAN LAI 賴韋翰</span>
       </div>
     </div>
@@ -996,12 +911,11 @@
             <span id="modalUnitTag" class="editorial-kicker text-crimson block mb-2"></span>
             <h3 id="modalTitle" class="font-display font-black text-2xl sm:text-3xl text-ink mb-2"></h3>
             <p id="modalMeta" class="text-xs font-bold text-inkMuted mb-4 pb-3 border-b border-rule"></p>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-ink mb-1">CURATORIAL NOTE 策展選片理由</p>
             <p id="modalReason" class="font-serif text-sm text-inkMuted leading-relaxed mb-6"></p>
           </div>
           <div class="flex items-center gap-3 pt-4 border-t border-rule">
             <button id="modalSaveBtn" class="bg-ink hover:bg-crimson text-white text-xs font-bold tracking-wider uppercase px-5 py-3 transition">
-              ＋ 加入我的觀影清單
+              ＋ 加入觀影清單
             </button>
             <a href="#tickets" onclick="closeFilmModal()" class="border border-ink px-4 py-3 text-xs font-bold uppercase hover:bg-paperAlt">
               前往購票
@@ -1029,6 +943,82 @@
   </div>
 
   <script>
+    // Background Music Controller (Sakamoto - Merry Christmas Mr. Lawrence via ./bgm.mp3 + Piano Synth Fallback)
+    let isBgmPlaying = false;
+    let synthInterval = null;
+    let audioCtx = null;
+
+    function toggleBGM() {
+      const audio = document.getElementById('bgmAudio');
+      const btn = document.getElementById('bgmToggleBtn');
+      const label = document.getElementById('bgmLabel');
+      const heroCta = document.getElementById('heroMusicCta');
+
+      if (!isBgmPlaying) {
+        audio.volume = 0.45;
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isBgmPlaying = true;
+            btn.classList.add('bgm-playing', 'border-crimson', 'text-crimson');
+            label.textContent = 'BGM: ON';
+            if (heroCta) heroCta.textContent = '❚❚ 暫停影展配樂';
+          }).catch(() => {
+            // Fallback: play gentle piano motif of Merry Christmas Mr. Lawrence if bgm.mp3 is not uploaded yet
+            startPianoFallback();
+            isBgmPlaying = true;
+            btn.classList.add('bgm-playing', 'border-crimson', 'text-crimson');
+            label.textContent = 'BGM: ON';
+            if (heroCta) heroCta.textContent = '❚❚ 暫停影展配樂';
+          });
+        }
+      } else {
+        audio.pause();
+        stopPianoFallback();
+        isBgmPlaying = false;
+        btn.classList.remove('bgm-playing', 'border-crimson', 'text-crimson');
+        label.textContent = 'BGM: OFF';
+        if (heroCta) heroCta.textContent = '♪ 聆聽影展配樂';
+      }
+    }
+
+    function startPianoFallback() {
+      if (synthInterval) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Iconic pentatonic motif notes (Hz) inspired by Merry Christmas Mr. Lawrence
+      const motif = [293.66, 329.63, 293.66, 220.00, 293.66, 329.63, 392.00, 329.63, 293.66, 220.00, 196.00, 220.00];
+      let step = 0;
+      const playNote = () => {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(motif[step % motif.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.15);
+        step++;
+      };
+      playNote();
+      synthInterval = setInterval(playNote, 520);
+    }
+
+    function stopPianoFallback() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
+      }
+      if (audioCtx) {
+        audioCtx.close();
+        audioCtx = null;
+      }
+    }
+
+    // Exact File Mapping matching your GitHub repository
     const FILM_FILE_MAP = {
       1: ['film-1.jpeg', 'film-1.jpg', 'film-1.png'],
       2: ['film-2.jpeg', 'film-2.jpg'],
@@ -1371,7 +1361,7 @@
       navigator.clipboard.writeText(text).then(() => {
         const btn = document.getElementById('copyQuizBtn');
         btn.textContent = '✓ 已複製測驗結果！';
-        setTimeout(() => btn.textContent = '複製測驗結果分享', 2000);
+        setTimeout(() => btn.textContent = '複製結果分享', 2000);
       });
     }
 
@@ -1565,7 +1555,7 @@
       const saveBtn = document.getElementById('modalSaveBtn');
       const updateModalBtn = () => {
         const saved = savedFilmIds.includes(f.id);
-        saveBtn.textContent = saved ? '★ 已在觀影清單中（點擊移除）' : '＋ 加入我的觀影清單';
+        saveBtn.textContent = saved ? '★ 已在觀影清單中（點擊移除）' : '＋ 加入觀影清單';
       };
       updateModalBtn();
       saveBtn.onclick = () => {
@@ -1680,7 +1670,7 @@
       e.preventDefault();
       const name = document.getElementById('salonName').value;
       const fb = document.getElementById('salonFeedback');
-      fb.textContent = `✓ 感謝 ${name}！已收到您 12/20 下午「家中的照顧故事」圓桌主題交流預約，行前通知將寄送至您的聯絡信箱。`;
+      fb.textContent = `✓ 感謝 ${name}！已收到您 12/20 下午「家中的照顧故事」圓桌主題交流預約。`;
       fb.classList.remove('hidden');
       e.target.reset();
     }
@@ -1711,7 +1701,7 @@
     function toggleFontScale() {
       isLargeFont = !isLargeFont;
       document.documentElement.style.setProperty('--font-scale', isLargeFont ? '1.14' : '1');
-      document.getElementById('fontScaleBtn').textContent = isLargeFont ? '字級：樂齡放大中 ✓' : '字級：標準 / 樂齡放大';
+      document.getElementById('fontScaleBtn').textContent = isLargeFont ? '樂齡字級 ✓' : '樂齡字級';
     }
 
     function toggleMobileMenu() {
